@@ -20,7 +20,7 @@
       <p class="intro">Four hemming feet that look almost the same. Take a photo and find out which one you have.</p>
       <ul class="tips">
         <li>Lay the foot flat, top or bottom side up.</li>
-        <li>Hold your phone close and keep it sharp.</li>
+        <li>Hold your phone upright, close to the foot.</li>
       </ul>
       <button id="photo-btn" class="big-btn">Take or choose a photo</button>
     </section>
@@ -29,7 +29,7 @@
     <section id="frame-screen" hidden>
       <h2>Fit the foot in the stitched frame</h2>
       <div class="photo-frame">
-        <canvas id="photo-canvas" width="640" height="640"></canvas>
+        <canvas id="photo-canvas" width="960" height="1280"></canvas>
       </div>
       <label for="zoom">Zoom (drag the photo to move it)</label>
       <input id="zoom" type="range" min="1" max="5" step="0.05" value="1" />
@@ -44,15 +44,18 @@
           <text id="foot-name" x="230" y="46"></text>
         </svg>
       </h2>
-      <p id="match" class="match"></p>
+      <div id="scores"></div>
       <div class="pictures">
         <img id="result-photo" alt="Your photo" />
         <div id="hem-drawing"></div>
       </div>
       <p id="foot-purpose" class="purpose"></p>
+      <h3>Set your machine</h3>
+      <dl id="foot-settings"></dl>
+      <h3>How to sew</h3>
       <ol id="foot-steps"></ol>
       <p id="foot-tip" class="tip"></p>
-      <a id="foot-video" target="_blank" rel="noopener" hidden>Watch a tutorial</a>
+      <a id="foot-video" target="_blank" rel="noopener" hidden>See a tutorial</a>
       <button id="again-btn" class="big-btn">Scan another foot</button>
     </section>
 
@@ -65,5 +68,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
   <script src="script.js"></script>
+</body>
+</html>
 </body>
 </html>
