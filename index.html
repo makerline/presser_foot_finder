@@ -3,39 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fundamentals Pipeline</title>
+  <title>Presser Foot Finder</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-  <header>
-    <h1>My Fundamentals Pipeline</h1>
-    <p>Replace this with a one-line description of your component/challenge.</p>
-  </header>
-
   <main>
-    <!-- Camera / input feed -->
-    <section id="input-section">
-      <video id="webcam" autoplay playsinline></video>
-      <canvas id="output-canvas"></canvas>
+
+    <!-- SCREEN 1: start -->
+    <section id="start-screen">
+      <h1>
+        <svg class="stitched" viewBox="0 0 480 160">
+          <text x="240" y="66">Presser Foot</text>
+          <text x="240" y="138">Finder</text>
+        </svg>
+      </h1>
+      <p class="intro">Four hemming feet that look almost the same. Take a photo and find out which one you have.</p>
+      <ul class="tips">
+        <li>Lay the foot flat, top or bottom side up.</li>
+        <li>Hold your phone close and keep it sharp.</li>
+      </ul>
+      <button id="photo-btn" class="big-btn">Take or choose a photo</button>
     </section>
 
-    <!-- Prediction / result display -->
-    <section id="result-section">
-      <div id="label-container"></div>
+    <!-- SCREEN 2: fit the foot in the frame -->
+    <section id="frame-screen" hidden>
+      <h2>Fit the foot in the stitched frame</h2>
+      <div class="photo-frame">
+        <canvas id="photo-canvas" width="640" height="640"></canvas>
+      </div>
+      <label for="zoom">Zoom (drag the photo to move it)</label>
+      <input id="zoom" type="range" min="1" max="5" step="0.05" value="1" />
+      <button id="recognise-btn" class="big-btn">Recognise this foot</button>
+      <button id="other-photo-btn" class="text-btn">Use another photo</button>
     </section>
 
-    <button id="start-btn">Start</button>
+    <!-- SCREEN 3: result -->
+    <section id="result-screen" hidden>
+      <h2>
+        <svg class="stitched" viewBox="0 0 460 64">
+          <text id="foot-name" x="230" y="46"></text>
+        </svg>
+      </h2>
+      <p id="match" class="match"></p>
+      <div class="pictures">
+        <img id="result-photo" alt="Your photo" />
+        <div id="hem-drawing"></div>
+      </div>
+      <p id="foot-purpose" class="purpose"></p>
+      <ol id="foot-steps"></ol>
+      <p id="foot-tip" class="tip"></p>
+      <a id="foot-video" target="_blank" rel="noopener" hidden>Watch a tutorial</a>
+      <button id="again-btn" class="big-btn">Scan another foot</button>
+    </section>
+
+    <p id="message" role="status"></p>
+    <input id="photo-input" type="file" accept="image/*" hidden />
   </main>
 
-  <footer>
-    <p>Built for the Technology-Driven Design module, University of Antwerp.</p>
-  </footer>
+  <footer>Built for the Technology-Driven Design module, University of Antwerp. Your photo stays on your device.</footer>
 
-  <!-- Teachable Machine library (remove if using Roboflow) -->
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
