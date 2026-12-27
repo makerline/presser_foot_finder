@@ -1,80 +1,122 @@
 :root {
-  --bg: #0f0f10;
-  --fg: #f4f4f5;
-  --accent: #5b8cff;
-  --muted: #9a9aa2;
+  --fabric: #e8e5dc;
+  --ink: #2b2523;
+  --thread: #b3202c;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--bg);
-  color: var(--fg);
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-}
-
-header {
-  padding: 2rem 1.5rem 1rem;
-  text-align: center;
-}
-
-header h1 {
-  margin: 0 0 0.25rem;
-  font-size: 1.75rem;
-}
-
-header p {
-  color: var(--muted);
-  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: var(--ink);
+  background-color: var(--fabric);
+  /* Woven fabric. Own photo later? Replace the two gradients by: url("fabric.jpg") */
+  background-image:
+    repeating-linear-gradient(0deg, rgba(90, 75, 55, 0.10) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(90, 75, 55, 0.10) 0 1px, transparent 1px 4px);
 }
 
 main {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
   padding: 1rem;
 }
 
-#input-section {
-  position: relative;
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
 }
 
-video, canvas {
-  max-width: 100%;
-  border-radius: 12px;
-}
+h1, h2, p, ol, ul { margin: 0; }
+h2 { font-size: 1.3rem; text-align: center; }
 
-#result-section {
-  min-height: 2rem;
-  font-size: 1.1rem;
-  text-align: center;
+/* Stitched titles: the letters are outlined with a dashed red thread */
+.stitched { display: block; width: 100%; }
+.stitched text {
+  font-family: Georgia, "Noto Serif", serif;
+  font-weight: 700;
+  font-size: 66px;
+  text-anchor: middle;
+  fill: rgba(179, 32, 44, 0.16);
+  stroke: var(--thread);
+  stroke-width: 2.4;
+  stroke-dasharray: 7 3.5;
+  stroke-linecap: round;
 }
+.stitched #foot-name { font-size: 42px; stroke-width: 2; stroke-dasharray: 5 3; }
 
-button {
-  background: var(--accent);
-  color: white;
+#start-screen { gap: 1.4rem; padding-top: 8vh; }
+.intro { font-size: 1.25rem; text-align: center; }
+.tips { padding-left: 1.4rem; }
+
+.big-btn {
+  width: 100%;
+  padding: 1rem;
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--thread);
   border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-size: 1rem;
+  border-radius: 10px;
+  outline: 2px dashed #fff;
+  outline-offset: -7px;
+  cursor: pointer;
+}
+.big-btn:hover { background: #8f1822; }
+.big-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.big-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.text-btn {
+  padding: 0.5rem;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: none;
+  text-decoration: underline;
   cursor: pointer;
 }
 
-button:hover {
-  opacity: 0.9;
+.photo-frame {
+  position: relative;
+  width: min(100%, 52vh);
+  margin: 0 auto;
 }
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 3px dashed var(--thread);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+  border-radius: 8px;
+  pointer-events: none;
+}
+#photo-canvas {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: none;
+}
+#zoom { width: 100%; height: 2rem; accent-color: var(--thread); }
 
-footer {
-  text-align: center;
-  padding: 1rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
+.match { text-align: center; }
+.pictures { display: flex; justify-content: center; gap: 0.8rem; }
+.pictures img, .pictures svg { display: block; width: 130px; height: 130px; border-radius: 8px; }
+.purpose { font-size: 1.2rem; font-weight: 600; }
+#foot-steps { padding-left: 1.5rem; }
+.tip { padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.65); border-radius: 8px; }
+#foot-video { color: var(--thread); font-weight: 700; }
+
+#message { padding-top: 0.8rem; text-align: center; font-weight: 600; }
+footer { padding: 1rem; text-align: center; font-size: 0.85rem; }
