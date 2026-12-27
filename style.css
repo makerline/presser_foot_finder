@@ -37,8 +37,9 @@ section {
   gap: 0.8rem;
 }
 
-h1, h2, p, ol, ul { margin: 0; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 h2 { font-size: 1.3rem; text-align: center; }
+h3 { font-size: 1.1rem; margin-top: 0.4rem; }
 
 /* Stitched titles: the letters are outlined with a dashed red thread */
 .stitched { display: block; width: 100%; }
@@ -87,15 +88,21 @@ h2 { font-size: 1.3rem; text-align: center; }
   cursor: pointer;
 }
 
+/* Photo: 3:4 rectangle, like a phone photo. Make 54vh bigger or smaller to resize. */
 .photo-frame {
   position: relative;
-  width: min(100%, 52vh);
+  width: min(100%, 54vh);
   margin: 0 auto;
 }
+/* The stitched frame in the middle of the photo */
 .photo-frame::after {
   content: "";
   position: absolute;
-  inset: 12%;
+  top: 50%;
+  left: 50%;
+  width: 76%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
   border: 3px dashed var(--thread);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
   border-radius: 8px;
@@ -110,10 +117,26 @@ h2 { font-size: 1.3rem; text-align: center; }
 }
 #zoom { width: 100%; height: 2rem; accent-color: var(--thread); }
 
-.match { text-align: center; }
+/* Percentages of all four feet */
+#scores { display: grid; gap: 0.35rem; }
+.score {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr 3.2rem;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1rem;
+}
+.score .track { height: 0.8rem; background: rgba(43, 37, 35, 0.14); border-radius: 4px; overflow: hidden; }
+.score .bar { height: 100%; background: #857a74; }
+.score .number { text-align: right; font-variant-numeric: tabular-nums; }
+.score.best { font-weight: 700; }
+.score.best .bar { background: var(--thread); }
+
 .pictures { display: flex; justify-content: center; gap: 0.8rem; }
-.pictures img, .pictures svg { display: block; width: 130px; height: 130px; border-radius: 8px; }
+.pictures img, .pictures svg { display: block; width: 140px; height: 140px; border-radius: 8px; }
 .purpose { font-size: 1.2rem; font-weight: 600; }
+#foot-settings { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }
+#foot-settings dd { font-weight: 600; }
 #foot-steps { padding-left: 1.5rem; }
 .tip { padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.65); border-radius: 8px; }
 #foot-video { color: var(--thread); font-weight: 700; }
