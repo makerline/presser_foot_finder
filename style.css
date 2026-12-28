@@ -304,3 +304,61 @@ img { display: block; }
   #foot-video { margin: 1.6rem auto 0; font-size: 1rem; }
   #again-btn { width: 100%; margin-top: 1.6rem; }
 }
+
+
+/* ---------- Result screen: back button and new alignment ---------- */
+:root { --slate: #2d4150; }
+#result-screen { position: relative; }
+
+.back-btn {
+  position: absolute;
+  left: calc(31 * var(--u));
+  top: calc(21 * var(--u));
+  display: grid;
+  justify-items: start;
+  gap: calc(6 * var(--u));
+  padding: 0;
+  font: inherit;
+  color: var(--red);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.back-btn img {
+  width: max(calc(74 * var(--u)), 44px);
+  height: auto;
+  margin-left: calc(6 * var(--u));
+  transform: rotate(-15deg);
+  transition: transform 0.25s ease-out;
+}
+/* The button tilts when you point at it */
+.back-btn:hover img,
+.back-btn:focus-visible img { transform: rotate(15deg); }
+.back-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Steps and tutorial link in the middle */
+#foot-video { margin: calc(40 * var(--u)) auto 0; }
+
+/* Only on a wide screen */
+@media (min-width: 901px) {
+  #result-screen { padding-top: calc(145 * var(--u)); }
+  .result-top { gap: calc(72 * var(--u)); margin-left: calc(251 * var(--u)); }
+  .result-top .photo-card { width: calc(467 * var(--u)); margin-top: calc(20 * var(--u)); }
+  #foot-name { margin-top: 0; }
+  .wrong-guess {
+    margin-top: calc(50 * var(--u));
+    font-size: max(calc(18 * var(--u)), 14px);
+    font-weight: 300;
+    line-height: 1.25;
+  }
+  .wrong-guess .text-link { font-weight: 400; }
+  .machine { margin-top: calc(88 * var(--u)); }
+  #foot-steps { margin: calc(48 * var(--u)) 0 0; list-style: none; text-align: center; }
+  #foot-steps li::before { content: counter(list-item) "."; margin-right: 1em; }
+}
+
+/* Only on a phone */
+@media (max-width: 900px) {
+  .back-btn { position: static; gap: 0.3rem; margin-bottom: 1rem; }
+  #foot-video { margin-top: 1.6rem; }
+}
