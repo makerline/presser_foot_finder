@@ -193,6 +193,14 @@ img { display: block; }
 .bar { height: 100%; background: var(--red); }
 .number { padding-left: 0.6em; }
 
+/* Hint for when the guess is wrong */
+.wrong-guess {
+  margin: max(calc(40 * var(--u)), 1.2rem) 0 0 calc(4 * var(--u));
+  font-size: max(calc(20 * var(--u)), 15px);
+  line-height: 1.4;
+}
+.wrong-guess .text-link { font-size: inherit; font-weight: 700; }
+
 #result-screen h3 {
   font-size: max(calc(30 * var(--u)), 19px);
   font-weight: 700;
@@ -286,6 +294,7 @@ img { display: block; }
   #scores { gap: 0.7rem; margin: 1.2rem 0 0; }
   .score { grid-template-columns: auto 1fr 3.2em; font-size: 0.95rem; }
   .track { margin-left: 0.6rem; }
+  .wrong-guess { margin: 1.4rem 0 0; }
   .machine { margin: 2.4rem 0 0; }
   #foot-settings { grid-template-columns: 8.5rem 1fr; row-gap: 0.7rem; margin-top: 1rem; }
   .how { margin-top: 2.4rem; }
