@@ -113,16 +113,45 @@ const photoInput = el("photo-input");
 const canvas = el("photo-canvas");
 const ctx = canvas.getContext("2d");
 let photo = null;
-let view = { x: 0, y: 0, zoom: 1 };
+let cornerColour = "#cccccc"; // fills the empty corners of a rotated photo
+
+// x and y: the point of the photo that is in the middle of the frame
+// turns: number of quarter turns, tilt: degrees from the slider
+let view = { x: 0, y: 0, zoom: 1, turns: 0, tilt: 0 };
 
 function choosePhoto() {
   photoInput.value = ""; // makes it possible to pick the same photo twice
   photoInput.click();
 }
 
-// The scale at which the photo exactly fills the rectangle
-function fillScale() {
-  return Math.max(canvas.width / photo.width, canvas.height / photo.height);
+// Puts the photo back in the middle, straight and without zoom
+function resetView(turns) {
+  view = { x: photo.width / 2, y: photo.height / 2, zoom: 1, turns: turns, tilt: 0 };
+  el("zoom").value = 1;
+  el("tilt").value = 0;
+}
+
+// The average colour along the edge of the photo
+function edgeColour() {
+  const small = document.createElement("canvas");
+  small.width = 16;
+  small.height = 16;
+  const smallCtx = small.getContext("2d");
+  smallCtx.drawImage(photo, 0, 0, 16, 16);
+  const data = smallCtx.getImageData(0, 0, 16, 16).data;
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      if (x > 0 && x < 15 && y > 0 && y < 15) continue; // only the edge
+      const i = (y * 16 + x) * 4;
+      sum[0] += data[i];
+      sum[1] += data[i + 1];
+      sum[2] += data[i + 2];
+      count++;
+    }
+  }
+  return `rgb(${sum.map(value => Math.round(value / count)).join(",")})`;
 }
 
 photoInput.addEventListener("change", () => {
@@ -131,13 +160,8 @@ photoInput.addEventListener("change", () => {
   const image = new Image();
   image.onload = () => {
     photo = image;
-    const scale = fillScale();
-    view = {
-      x: (canvas.width - photo.width * scale) / 2,
-      y: (canvas.height - photo.height * scale) / 2,
-      zoom: 1
-    };
-    el("zoom").value = 1;
+    cornerColour = edgeColour();
+    resetView(0);
     show("frame-screen");
     drawPhoto();
   };
@@ -147,27 +171,63 @@ photoInput.addEventListener("change", () => {
   image.src = URL.createObjectURL(file);
 });
 
-// ---------- 5. MOVE AND ZOOM ----------
+// ---------- 5. MOVE, ZOOM AND ROTATE ----------
+// The size of the frame, seen from the photo: after a quarter turn
+// width and height change places
+function frameSize() {
+  return view.turns % 2 === 0
+    ? { width: canvas.width, height: canvas.height }
+    : { width: canvas.height, height: canvas.width };
+}
+
+function currentScale() {
+  const frame = frameSize();
+  return Math.max(frame.width / photo.width, frame.height / photo.height) * view.zoom;
+}
+
+function currentAngle() {
+  return (view.turns * 90 + view.tilt) * Math.PI / 180;
+}
+
+const between = (value, low, high) => Math.min(Math.max(value, low), high);
+
+// Draws the photo on a canvas, with the chosen point in the middle
+function paint(target, width, height, scale) {
+  target.imageSmoothingQuality = "high";
+  target.fillStyle = cornerColour;
+  target.fillRect(0, 0, width, height);
+  target.save();
+  target.translate(width / 2, height / 2);
+  target.rotate(currentAngle());
+  target.scale(scale, scale);
+  target.drawImage(photo, -view.x, -view.y);
+  target.restore();
+}
+
 function drawPhoto() {
-  const scale = fillScale() * view.zoom;
-  const w = photo.width * scale;
-  const h = photo.height * scale;
-  // Never show an empty border around the photo
-  view.x = Math.min(0, Math.max(canvas.width - w, view.x));
-  view.y = Math.min(0, Math.max(canvas.height - h, view.y));
-  ctx.imageSmoothingQuality = "high";
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(photo, view.x, view.y, w, h);
+  const scale = currentScale();
+  const frame = frameSize();
+  // Don't drag the photo out of the frame
+  const roomX = Math.max(0, (photo.width - frame.width / scale) / 2);
+  const roomY = Math.max(0, (photo.height - frame.height / scale) / 2);
+  view.x = between(view.x, photo.width / 2 - roomX, photo.width / 2 + roomX);
+  view.y = between(view.y, photo.height / 2 - roomY, photo.height / 2 + roomY);
+  paint(ctx, canvas.width, canvas.height, scale);
 }
 
 el("zoom").addEventListener("input", event => {
-  const newZoom = Number(event.target.value);
-  const ratio = newZoom / view.zoom;
-  const middleX = canvas.width / 2;
-  const middleY = canvas.height / 2;
-  view.x = middleX - (middleX - view.x) * ratio;
-  view.y = middleY - (middleY - view.y) * ratio;
-  view.zoom = newZoom;
+  view.zoom = Number(event.target.value);
+  drawPhoto();
+});
+
+el("tilt").addEventListener("input", event => {
+  view.tilt = Number(event.target.value);
+  drawPhoto();
+});
+
+// Turn the photo a quarter to the right
+el("rotate-btn").addEventListener("click", () => {
+  resetView((view.turns + 1) % 4);
   drawPhoto();
 });
 
@@ -178,9 +238,13 @@ canvas.addEventListener("pointerdown", event => {
 });
 canvas.addEventListener("pointermove", event => {
   if (!last) return;
-  const factor = canvas.width / canvas.clientWidth;
-  view.x += (event.clientX - last.x) * factor;
-  view.y += (event.clientY - last.y) * factor;
+  const factor = canvas.width / canvas.clientWidth / currentScale();
+  const dx = (event.clientX - last.x) * factor;
+  const dy = (event.clientY - last.y) * factor;
+  // Translate the movement of your finger to the rotated photo
+  const angle = currentAngle();
+  view.x -= dx * Math.cos(angle) + dy * Math.sin(angle);
+  view.y -= dy * Math.cos(angle) - dx * Math.sin(angle);
   last = { x: event.clientX, y: event.clientY };
   drawPhoto();
 });
@@ -192,24 +256,12 @@ canvas.addEventListener("pointermove", event => {
 // The model only accepts squares. We cut a square out of the photo
 // around the stitched frame, a bit bigger than the frame itself.
 function cutSquare() {
-  const scale = fillScale() * view.zoom;
-  const w = photo.width * scale;
-  const h = photo.height * scale;
-  const side = Math.min(canvas.height * 0.885, w, h);
-  // Centre of the frame, but never outside the photo
-  const x = Math.min(Math.max((canvas.width - side) / 2, view.x), view.x + w - side);
-  const y = Math.min(Math.max((canvas.height - side) / 2, view.y), view.y + h - side);
-
+  const scale = currentScale();
+  const side = Math.min(canvas.height * 0.885, photo.width * scale, photo.height * scale);
   const square = document.createElement("canvas");
   square.width = 640;
   square.height = 640;
-  const squareCtx = square.getContext("2d");
-  squareCtx.imageSmoothingQuality = "high";
-  squareCtx.drawImage(
-    photo,
-    (x - view.x) / scale, (y - view.y) / scale, side / scale, side / scale,
-    0, 0, 640, 640
-  );
+  paint(square.getContext("2d"), 640, 640, scale * 640 / side);
   return square;
 }
 
@@ -267,40 +319,8 @@ function showResult(predictions) {
 // ---------- 7. BUTTONS ----------
 el("photo-btn").addEventListener("click", choosePhoto);
 el("other-photo-btn").addEventListener("click", choosePhoto);
+el("other-side-btn").addEventListener("click", choosePhoto);
 el("again-btn").addEventListener("click", choosePhoto);
 el("recognise-btn").addEventListener("click", recognise);
-loadModel(); // start loading in the background
-
-// Wrong guess? Take a photo of the other side
-el("other-side-btn").addEventListener("click", choosePhoto);
-
-// Back to the start page
 el("back-btn").addEventListener("click", () => show("start-screen"));
-
-
-// Turn the photo a quarter to the right
-el("rotate-btn").addEventListener("click", () => {
-  // Very large photos are made a bit smaller, otherwise a phone can't turn them
-  const shrink = Math.min(1, 3000 / Math.max(photo.width, photo.height));
-  const w = Math.round(photo.width * shrink);
-  const h = Math.round(photo.height * shrink);
-
-  const turned = document.createElement("canvas");
-  turned.width = h;
-  turned.height = w;
-  const turnedCtx = turned.getContext("2d");
-  turnedCtx.translate(h, 0);
-  turnedCtx.rotate(Math.PI / 2);
-  turnedCtx.drawImage(photo, 0, 0, w, h);
-  photo = turned;
-
-  // Start again in the middle, without zoom
-  const scale = fillScale();
-  view = {
-    x: (canvas.width - photo.width * scale) / 2,
-    y: (canvas.height - photo.height * scale) / 2,
-    zoom: 1
-  };
-  el("zoom").value = 1;
-  drawPhoto();
-});
+loadModel(); // start loading in the background
