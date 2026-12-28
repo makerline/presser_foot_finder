@@ -270,3 +270,6 @@ el("other-photo-btn").addEventListener("click", choosePhoto);
 el("again-btn").addEventListener("click", choosePhoto);
 el("recognise-btn").addEventListener("click", recognise);
 loadModel(); // start loading in the background
+
+// Wrong guess? Take a photo of the other side
+el("other-side-btn").addEventListener("click", choosePhoto);
