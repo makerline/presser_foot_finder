@@ -380,3 +380,50 @@ img { display: block; }
   color: var(--red);
   font-weight: 700;
 }
+
+
+/* ---------- Two sliders: zoom and rotate ---------- */
+#frame-screen label {
+  margin-top: max(calc(20 * var(--u)), 0.6rem);
+  font-size: max(calc(20 * var(--u)), 16px);
+  font-weight: 500;
+}
+#tilt {
+  --knob: max(calc(39 * var(--u)), 28px);
+  -webkit-appearance: none;
+  appearance: none;
+  width: max(calc(453 * var(--u)), 280px);
+  height: var(--knob);
+  background: linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+#tilt::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  background: var(--red);
+  border: none;
+  border-radius: 50%;
+}
+#tilt::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  background: var(--red);
+  border: none;
+  border-radius: 50%;
+}
+#tilt:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#zoom, #tilt { margin: 0.2rem 0 0; }
+
+#rotate-btn {
+  margin: max(calc(20 * var(--u)), 0.7rem) 0 max(calc(24 * var(--u)), 0.8rem);
+  font-size: max(calc(20 * var(--u)), 16px);
+  font-weight: 700;
+  color: var(--red);
+}
+
+/* The photo is a bit smaller, so everything still fits on one screen */
+#frame-screen .photo-card { width: calc(390 * var(--u)); }
+@media (max-width: 900px) {
+  #frame-screen .photo-card { width: min(80vw, 36vh); }
+}
