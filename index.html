@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Presser Foot Finder</title>
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body>
   <main>
@@ -40,6 +40,11 @@
 
     <!-- SCREEN 3: result -->
     <section id="result-screen" hidden>
+      <button id="back-btn" class="back-btn">
+        <img src="assets/button.webp" alt="" />
+        <span>&lt; Back</span>
+      </button>
+
       <div class="result-top">
         <div class="photo-card">
           <img id="result-photo" class="photo" alt="Your photo" />
@@ -76,6 +81,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
