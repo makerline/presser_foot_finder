@@ -273,3 +273,6 @@ loadModel(); // start loading in the background
 
 // Wrong guess? Take a photo of the other side
 el("other-side-btn").addEventListener("click", choosePhoto);
+
+// Back to the start page
+el("back-btn").addEventListener("click", () => show("start-screen"));
