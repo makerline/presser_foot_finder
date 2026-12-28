@@ -276,3 +276,31 @@ el("other-side-btn").addEventListener("click", choosePhoto);
 
 // Back to the start page
 el("back-btn").addEventListener("click", () => show("start-screen"));
+
+
+// Turn the photo a quarter to the right
+el("rotate-btn").addEventListener("click", () => {
+  // Very large photos are made a bit smaller, otherwise a phone can't turn them
+  const shrink = Math.min(1, 3000 / Math.max(photo.width, photo.height));
+  const w = Math.round(photo.width * shrink);
+  const h = Math.round(photo.height * shrink);
+
+  const turned = document.createElement("canvas");
+  turned.width = h;
+  turned.height = w;
+  const turnedCtx = turned.getContext("2d");
+  turnedCtx.translate(h, 0);
+  turnedCtx.rotate(Math.PI / 2);
+  turnedCtx.drawImage(photo, 0, 0, w, h);
+  photo = turned;
+
+  // Start again in the middle, without zoom
+  const scale = fillScale();
+  view = {
+    x: (canvas.width - photo.width * scale) / 2,
+    y: (canvas.height - photo.height * scale) / 2,
+    zoom: 1
+  };
+  el("zoom").value = 1;
+  drawPhoto();
+});
