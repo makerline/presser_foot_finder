@@ -1,145 +1,297 @@
 :root {
-  --fabric: #e8e5dc;
-  --ink: #2b2523;
-  --thread: #b3202c;
+  --red: #b21818;
+  --line: #608aa9;
+  --slate: #45617a;
+  /* 1 unit = 1 pixel of the 1920 x 1080 design, scaled to the screen */
+  --u: min(100vw / 1920, 100vh / 1080);
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+html { min-height: 100%; }
 body {
   margin: 0;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 1.1rem;
-  line-height: 1.4;
-  color: var(--ink);
-  background-color: var(--fabric);
-  /* Woven fabric. Own photo later? Replace the two gradients by: url("fabric.jpg") */
-  background-image:
-    repeating-linear-gradient(0deg, rgba(90, 75, 55, 0.10) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(90, 75, 55, 0.10) 0 1px, transparent 1px 4px);
+  font-family: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 400;
+  color: var(--red);
+  background: #8ca9be url("assets/background.jpg") center top / cover no-repeat;
 }
 
-main {
-  flex: 1;
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 1rem;
-}
+h1, h2, h3, p, ol, dl, dd { margin: 0; padding: 0; }
+img { display: block; }
 
-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
-h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
-h2 { font-size: 1.3rem; text-align: center; }
-h3 { font-size: 1.1rem; margin-top: 0.4rem; }
-
-/* Stitched titles: the letters are outlined with a dashed red thread */
-.stitched { display: block; width: 100%; }
-.stitched text {
-  font-family: Georgia, "Noto Serif", serif;
-  font-weight: 700;
-  font-size: 66px;
-  text-anchor: middle;
-  fill: rgba(179, 32, 44, 0.16);
-  stroke: var(--thread);
-  stroke-width: 2.4;
-  stroke-dasharray: 7 3.5;
-  stroke-linecap: round;
-}
-.stitched #foot-name { font-size: 42px; stroke-width: 2; stroke-dasharray: 5 3; }
-
-#start-screen { gap: 1.4rem; padding-top: 8vh; }
-.intro { font-size: 1.25rem; text-align: center; }
-.tips { padding-left: 1.4rem; }
-
+/* ---------- Buttons and links ---------- */
 .big-btn {
-  width: 100%;
-  padding: 1rem;
+  width: max(calc(506 * var(--u)), 280px);
+  height: max(calc(84 * var(--u)), 50px);
   font: inherit;
-  font-size: 1.25rem;
+  font-size: max(calc(24 * var(--u)), 16px);
   font-weight: 700;
   color: #fff;
-  background: var(--thread);
+  background: var(--red);
   border: none;
-  border-radius: 10px;
-  outline: 2px dashed #fff;
-  outline-offset: -7px;
+  border-radius: 999px;
   cursor: pointer;
 }
-.big-btn:hover { background: #8f1822; }
-.big-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.big-btn:hover { background: #941212; }
 .big-btn:disabled { opacity: 0.6; cursor: wait; }
 
-.text-btn {
-  padding: 0.5rem;
+.text-link {
+  padding: 0;
   font: inherit;
-  color: var(--ink);
+  font-size: max(calc(17 * var(--u)), 14px);
+  color: var(--slate);
   background: none;
   border: none;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
   cursor: pointer;
 }
 
-/* Photo: 3:4 rectangle, like a phone photo. Make 54vh bigger or smaller to resize. */
-.photo-frame {
-  position: relative;
-  width: min(100%, 54vh);
-  margin: 0 auto;
+.big-btn:focus-visible,
+.text-link:focus-visible,
+#zoom:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* ---------- Screen 1: start ---------- */
+#start-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
 }
-/* The stitched frame in the middle of the photo */
-.photo-frame::after {
-  content: "";
+.start-card {
+  width: calc(1257 * var(--u));
+  height: calc(876 * var(--u));
+  padding-top: calc(50 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: url("assets/frame-wide.webp") center / 100% 100% no-repeat;
+}
+.title { width: calc(1084 * var(--u)); height: auto; }
+.intro {
+  margin: calc(25 * var(--u)) 0 calc(52 * var(--u));
+  font-size: max(calc(24 * var(--u)), 15px);
+  line-height: 1.17;
+}
+.hints {
+  margin-top: calc(30 * var(--u));
+  font-size: max(calc(16 * var(--u)), 12px);
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+/* ---------- Photo in the scalloped fabric frame ---------- */
+.photo-card {
+  position: relative;
+  width: calc(432 * var(--u));
+  aspect-ratio: 432 / 619;
+  background: url("assets/frame-tall.webp") center / 100% 100% no-repeat;
+}
+.photo {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 76%;
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border: 3px dashed var(--thread);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
-  border-radius: 8px;
+  left: 9.95%;
+  top: 9.7%;
+  width: 81.5%;
+  height: 80.3%;
+}
+
+/* ---------- Screen 2: fit the foot ---------- */
+#frame-screen {
+  min-height: 100vh;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#frame-screen h2 {
+  margin-bottom: calc(38 * var(--u));
+  font-size: max(calc(31 * var(--u)), 20px);
+  font-weight: 500;
+  text-align: center;
+}
+#photo-canvas { cursor: grab; touch-action: none; }
+/* The stitched frame: change width and height to resize it */
+.stitched-frame {
+  position: absolute;
+  left: 27.3%;
+  top: 18.7%;
+  width: 45.8%;
+  height: 60.9%;
+  border: 3px dashed var(--red);
+  border-radius: 20px;
   pointer-events: none;
 }
-#photo-canvas {
-  display: block;
-  width: 100%;
-  border-radius: 10px;
-  cursor: grab;
-  touch-action: none;
+#frame-screen label {
+  margin-top: calc(34 * var(--u));
+  font-size: max(calc(16 * var(--u)), 13px);
+  font-weight: 300;
 }
-#zoom { width: 100%; height: 2rem; accent-color: var(--thread); }
 
-/* Percentages of all four feet */
-#scores { display: grid; gap: 0.35rem; }
+#zoom {
+  --knob: max(calc(39 * var(--u)), 28px);
+  -webkit-appearance: none;
+  appearance: none;
+  width: max(calc(453 * var(--u)), 280px);
+  height: var(--knob);
+  margin: 0.3rem 0 calc(22 * var(--u));
+  background: linear-gradient(var(--line), var(--line)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+#zoom::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  background: var(--red);
+  border: none;
+  border-radius: 50%;
+}
+#zoom::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  background: var(--red);
+  border: none;
+  border-radius: 50%;
+}
+#other-photo-btn { margin-top: calc(34 * var(--u)); }
+
+/* ---------- Screen 3: result ---------- */
+#result-screen {
+  --u: calc(100vw / 1920);
+  --text: max(calc(24 * var(--u)), 16px);
+  padding: calc(155 * var(--u)) 0 calc(160 * var(--u));
+  font-size: var(--text);
+}
+.result-top {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(92 * var(--u));
+  margin-left: calc(266 * var(--u));
+}
+.result-side { width: calc(841 * var(--u)); }
+#foot-name {
+  width: 100%;
+  height: auto;
+  margin-top: calc(-10 * var(--u));
+}
+#scores {
+  display: grid;
+  gap: calc(41 * var(--u));
+  margin: calc(45 * var(--u)) 0 0 calc(4 * var(--u));
+}
 .score {
   display: grid;
-  grid-template-columns: 9.5rem 1fr 3.2rem;
+  grid-template-columns: max(calc(362 * var(--u)), 235px) 1fr 3.6em;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 1rem;
+  line-height: 1.25;
 }
-.score .track { height: 0.8rem; background: rgba(43, 37, 35, 0.14); border-radius: 4px; overflow: hidden; }
-.score .bar { height: 100%; background: #857a74; }
-.score .number { text-align: right; font-variant-numeric: tabular-nums; }
 .score.best { font-weight: 700; }
-.score.best .bar { background: var(--thread); }
+.track { height: 4px; background: var(--line); }
+.bar { height: 100%; background: var(--red); }
+.number { padding-left: 0.6em; }
 
-.pictures { display: flex; justify-content: center; gap: 0.8rem; }
-.pictures img, .pictures svg { display: block; width: 140px; height: 140px; border-radius: 8px; }
-.purpose { font-size: 1.2rem; font-weight: 600; }
-#foot-settings { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; }
-#foot-settings dd { font-weight: 600; }
-#foot-steps { padding-left: 1.5rem; }
-.tip { padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.65); border-radius: 8px; }
-#foot-video { color: var(--thread); font-weight: 700; }
+#result-screen h3 {
+  font-size: max(calc(30 * var(--u)), 19px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.machine {
+  margin: calc(150 * var(--u)) calc(120 * var(--u)) 0 calc(794 * var(--u));
+}
+#foot-settings {
+  display: grid;
+  grid-template-columns: max(calc(245 * var(--u)), 150px) 1fr;
+  row-gap: calc(35 * var(--u));
+  margin-top: calc(48 * var(--u));
+  line-height: 1.25;
+}
+#foot-settings dd { font-weight: 700; }
 
-#message { padding-top: 0.8rem; text-align: center; font-weight: 600; }
-footer { padding: 1rem; text-align: center; font-size: 0.85rem; }
+.how { margin-top: calc(130 * var(--u)); }
+.how h3 { text-align: center; }
+#foot-steps {
+  display: grid;
+  gap: calc(50 * var(--u));
+  margin: calc(48 * var(--u)) calc(120 * var(--u)) 0 calc(643 * var(--u));
+  line-height: 1.25;
+}
+
+#foot-tip {
+  width: max(calc(609 * var(--u)), 420px);
+  min-height: max(calc(161 * var(--u)), 120px);
+  margin: calc(55 * var(--u)) auto 0;
+  padding: 1.2em 3.5em;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  line-height: 1.22;
+  white-space: pre-line;
+  background: url("assets/frame-tip.webp") center / 100% 100% no-repeat;
+}
+#foot-video {
+  display: block;
+  width: max-content;
+  margin: calc(50 * var(--u)) 0 0 calc(643 * var(--u));
+  font-weight: 700;
+}
+#again-btn { display: block; margin: calc(78 * var(--u)) auto 0; }
+
+/* Error messages, for example when a photo cannot be opened */
+#message:not(:empty) {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  padding: 0.8rem 1.2rem;
+  font-weight: 700;
+  text-align: center;
+  background: #f1ede2;
+  border: 2px solid var(--red);
+  border-radius: 12px;
+}
+
+/* ---------- Phone: everything below each other ---------- */
+@media (max-width: 900px) {
+  .wide-only { display: none; }
+
+  .start-card {
+    width: min(92vw, 440px);
+    height: auto;
+    min-height: min(82vh, 660px);
+    padding: 3.2rem 2.4rem;
+    justify-content: center;
+    background-image: url("assets/frame-tall.webp");
+  }
+  .title { width: min(60vw, 280px); }
+  .intro { margin: 1.4rem 0; font-size: 1.05rem; line-height: 1.3; }
+  .hints { margin-top: 1.2rem; font-size: 0.85rem; font-weight: 400; line-height: 1.35; }
+  .start-card .big-btn { width: 100%; }
+
+  .photo-card { width: min(86vw, 43vh); }
+  #frame-screen h2 { margin-bottom: 0.8rem; }
+  #frame-screen label { margin-top: 0.8rem; font-size: 0.9rem; font-weight: 400; }
+  #zoom { margin-bottom: 0.8rem; }
+  #other-photo-btn { margin-top: 1rem; }
+
+  #result-screen { padding: 1.6rem 1.4rem 3rem; }
+  .result-top { flex-direction: column; align-items: center; gap: 1.4rem; margin: 0; }
+  .result-top .photo-card { width: min(62vw, 280px); }
+  .result-side { width: 100%; }
+  #foot-name { margin: 0; }
+  #scores { gap: 0.7rem; margin: 1.2rem 0 0; }
+  .score { grid-template-columns: auto 1fr 3.2em; font-size: 0.95rem; }
+  .track { margin-left: 0.6rem; }
+  .machine { margin: 2.4rem 0 0; }
+  #foot-settings { grid-template-columns: 8.5rem 1fr; row-gap: 0.7rem; margin-top: 1rem; }
+  .how { margin-top: 2.4rem; }
+  .how h3 { text-align: left; }
+  #foot-steps { gap: 0.8rem; margin: 1rem 0 0; padding-left: 1.4rem; }
+  #foot-tip { width: 100%; min-height: 140px; margin-top: 1.8rem; padding: 1.6rem 2.4rem; }
+  #foot-video { margin: 1.6rem auto 0; font-size: 1rem; }
+  #again-btn { width: 100%; margin-top: 1.6rem; }
+}
