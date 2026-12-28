@@ -362,3 +362,13 @@ img { display: block; }
   .back-btn { position: static; gap: 0.3rem; margin-bottom: 1rem; }
   #foot-video { margin-top: 1.6rem; }
 }
+
+
+/* Rotate photo and choose another picture, next to each other */
+.link-row {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: max(calc(34 * var(--u)), 1rem);
+}
+.link-row #other-photo-btn { margin-top: 0; }
