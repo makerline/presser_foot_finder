@@ -1,72 +1,68 @@
 // ---------- 1. TEXT ON THE CARDS (edit this part yourself) ----------
-// hem: hem width in mm, round: true for a round hem, false for a flat hem.
+// title: the picture with the stitched name.
 // video: a tutorial link between the quotes, or leave it empty.
+// \n in a tip starts a new line.
 const STEPS = [
   "Fold the first 2 cm of the edge over twice and sew a few stitches.",
   "Stop with the needle down. Lift the foot and slide the fold into the curl.",
   "Lower the foot. Sew slowly and feed the edge in evenly."
 ];
 
-const SETTINGS_3MM = {
-  "Stitch": "Straight",
-  "Stitch length": "2",
-  "Needle position": "Centre",
-  "Needle size": "70/10 or 75/11"
-};
-
-const SETTINGS_6MM = {
-  "Stitch": "Straight",
-  "Stitch length": "2.5",
-  "Needle position": "Centre",
-  "Needle size": "90/14"
-};
-
-const TIP_3MM = "Hem bunches up? Feed in a little less fabric. Always test on a scrap first.";
-const TIP_6MM = "Crossing a seam? Trim it first so it fits through the curl. Always test on a scrap first.";
-
-const VIDEO_3MM = "https://madamsew.com/blogs/sewing-blog/get-the-perfect-rolled-hems-with-the-narrow-hemmer-feet";
-const VIDEO_6MM = "https://nationalsewingcircle.com/video/using-a-rolled-hem-foot-031154";
+const TIP_3MM = "Hem bunches up? Feed in a little less fabric.\nAlways test on a scrap first.";
+const TIP_6MM = "Crossing a seam? Trim it first so it fits through the curl.\nAlways test on a scrap first.";
 
 const FEET = {
-  "3-edge": {
-    name: "3 mm narrow edge",
-    purpose: "Folds the fabric edge into a narrow, flat hem. For thin fabric like chiffon or silk.",
-    settings: SETTINGS_3MM,
-    steps: STEPS,
-    tip: TIP_3MM,
-    hem: 3,
-    round: false,
-    video: VIDEO_3MM
-  },
-  "6-edge": {
-    name: "6 mm wide edge",
-    purpose: "Folds the fabric edge into a wider, flat hem. For medium fabric like cotton.",
-    settings: SETTINGS_6MM,
-    steps: STEPS,
-    tip: TIP_6MM,
-    hem: 6,
-    round: false,
-    video: VIDEO_6MM
-  },
   "3-lace": {
-    name: "3 mm roll of lace",
-    purpose: "Rolls the fabric edge into a narrow, round hem. For thin fabric like chiffon or silk.",
-    settings: SETTINGS_3MM,
+    name: "3 mm roll of lace presser foot",
+    title: "assets/name-3-lace.svg",
+    settings: {
+      "Stitch": "Straight",
+      "Stitch length": "1.5 to 2 mm",
+      "Needle position": "Centre",
+      "Needle size": "60/8 or 70/10"
+    },
     steps: STEPS,
     tip: TIP_3MM,
-    hem: 3,
-    round: true,
-    video: VIDEO_3MM
+    video: "https://www.youtube.com/watch?v=pxCwwFqzElM"
   },
   "6-lace": {
-    name: "6 mm roll of lace",
-    purpose: "Rolls the fabric edge into a wider, round hem. For medium fabric like cotton.",
-    settings: SETTINGS_6MM,
+    name: "6 mm roll of lace presser foot",
+    title: "assets/name-6-lace.svg",
+    settings: {
+      "Stitch": "Straight",
+      "Stitch length": "2 to 2.5 mm",
+      "Needle position": "Centre",
+      "Needle size": "70/10 or 80/12"
+    },
     steps: STEPS,
     tip: TIP_6MM,
-    hem: 6,
-    round: true,
-    video: VIDEO_6MM
+    video: "https://www.youtube.com/watch?v=M-Ik4SXAYKw"
+  },
+  "3-edge": {
+    name: "3 mm narrow edge presser foot",
+    title: "assets/name-3-edge.svg",
+    settings: {
+      "Stitch": "Straight",
+      "Stitch length": "2 to 2.2 mm",
+      "Needle position": "On the inner fold",
+      "Needle size": "70/10"
+    },
+    steps: STEPS,
+    tip: TIP_3MM,
+    video: "https://www.youtube.com/watch?v=4XP-Hd8fkJc"
+  },
+  "6-edge": {
+    name: "6 mm wide edge presser foot",
+    title: "assets/name-6-edge.svg",
+    settings: {
+      "Stitch": "Straight",
+      "Stitch length": "2.5 to 3 mm",
+      "Needle position": "1 to 2 mm inside the inner fold",
+      "Needle size": "80/12 or 90/14"
+    },
+    steps: STEPS,
+    tip: TIP_6MM,
+    video: "https://www.youtube.com/watch?v=P271c9sYvco"
   }
 };
 
@@ -193,16 +189,27 @@ canvas.addEventListener("pointermove", event => {
 );
 
 // ---------- 6. RECOGNISE ----------
-// The model only accepts squares, so we cut out the square
-// in the middle of the photo, around the stitched frame.
+// The model only accepts squares. We cut a square out of the photo
+// around the stitched frame, a bit bigger than the frame itself.
 function cutSquare() {
-  const size = canvas.width;
+  const scale = fillScale() * view.zoom;
+  const w = photo.width * scale;
+  const h = photo.height * scale;
+  const side = Math.min(canvas.height * 0.885, w, h);
+  // Centre of the frame, but never outside the photo
+  const x = Math.min(Math.max((canvas.width - side) / 2, view.x), view.x + w - side);
+  const y = Math.min(Math.max((canvas.height - side) / 2, view.y), view.y + h - side);
+
   const square = document.createElement("canvas");
   square.width = 640;
   square.height = 640;
   const squareCtx = square.getContext("2d");
   squareCtx.imageSmoothingQuality = "high";
-  squareCtx.drawImage(canvas, 0, (canvas.height - size) / 2, size, size, 0, 0, 640, 640);
+  squareCtx.drawImage(
+    photo,
+    (x - view.x) / scale, (y - view.y) / scale, side / scale, side / scale,
+    0, 0, 640, 640
+  );
   return square;
 }
 
@@ -213,19 +220,18 @@ async function recognise() {
   el("message").textContent = "";
   try {
     const model = await loadModel();
-    const square = cutSquare();
-    const predictions = await model.predict(square);
+    const predictions = await model.predict(cutSquare());
     predictions.sort((a, b) => b.probability - a.probability);
-    showResult(predictions, square);
+    showResult(predictions);
   } catch (error) {
     console.error(error);
     el("message").textContent = "The model did not work. Check your connection and try again.";
   }
   button.disabled = false;
-  button.textContent = "Recognise this foot";
+  button.textContent = "Recognise this presser foot";
 }
 
-// One row per foot: name, bar and percentage
+// One row per foot: name, line and percentage
 function scoreRow(prediction, index) {
   const percent = (prediction.probability * 100).toFixed(0) + "%";
   const row = make("div", index === 0 ? "score best" : "score");
@@ -241,13 +247,12 @@ function scoreRow(prediction, index) {
   return row;
 }
 
-function showResult(predictions, square) {
+function showResult(predictions) {
   const foot = findFoot(predictions[0].className);
-  el("foot-name").textContent = foot.name;
+  el("foot-name").src = foot.title;
+  el("foot-name").alt = foot.name;
   el("scores").replaceChildren(...predictions.map(scoreRow));
-  el("result-photo").src = square.toDataURL("image/jpeg");
-  el("hem-drawing").innerHTML = drawHem(foot.hem, foot.round);
-  el("foot-purpose").textContent = foot.purpose;
+  el("result-photo").src = canvas.toDataURL("image/jpeg");
   el("foot-settings").replaceChildren(
     ...Object.entries(foot.settings).flatMap(([label, value]) =>
       [make("dt", "", label), make("dd", "", value)])
@@ -257,29 +262,6 @@ function showResult(predictions, square) {
   el("foot-video").hidden = !foot.video;
   if (foot.video) el("foot-video").href = foot.video;
   show("result-screen");
-}
-
-// Small drawing of the hem: 6 mm is twice as wide as 3 mm,
-// and a round hem gets a highlight so it looks like a tube.
-function drawHem(mm, round) {
-  const height = mm * 6;
-  const top = 100 - height;
-  const shape = round ? "round" : "flat";
-  const stitchY = round ? top + 1 : top + 4;
-  return `<svg viewBox="0 0 120 120" role="img" aria-label="${mm} mm ${shape} hem">
-    <defs>
-      <linearGradient id="tube" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#4f6c82"/>
-        <stop offset="0.45" stop-color="#c3d3df"/>
-        <stop offset="1" stop-color="#4f6c82"/>
-      </linearGradient>
-    </defs>
-    <rect width="120" height="${round ? top + 2 : 100}" fill="#8fa9bd"/>
-    <rect y="${top}" width="120" height="${height}" fill="${round ? "url(#tube)" : "#6c8aa1"}"/>
-    <line x1="0" x2="120" y1="${stitchY}" y2="${stitchY}"
-      stroke="#b3202c" stroke-width="2.5" stroke-dasharray="8 4"/>
-    <text x="60" y="116" text-anchor="middle" font-size="14" fill="#2b2523">${mm} mm ${shape} hem</text>
-  </svg>`;
 }
 
 // ---------- 7. BUTTONS ----------
