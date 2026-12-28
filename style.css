@@ -372,3 +372,11 @@ img { display: block; }
   margin-top: max(calc(34 * var(--u)), 1rem);
 }
 .link-row #other-photo-btn { margin-top: 0; }
+
+
+/* Rotate picture: red, above the big button */
+#rotate-btn {
+  margin-bottom: max(calc(24 * var(--u)), 0.9rem);
+  color: var(--red);
+  font-weight: 700;
+}
